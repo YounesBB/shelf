@@ -34,6 +34,50 @@ class ListCommandTest(ShelfTestCase):
         ])
 
 
+    def test_list_filters_each_status_preserving_format_and_order(self):
+        for status in ("reading", "done", "to-read", "reading", "to-read", "done"):
+            self.shelf("add", f"Book {status}", "Author", "--status", status)
+        before = self.shelf_path.read_bytes()
+
+        for status, ids in (("to-read", (3, 5)), ("reading", (1, 4)), ("done", (2, 6))):
+            with self.subTest(status=status):
+                result = self.shelf("list", "--status", status)
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, "")
+                self.assertEqual(result.stdout, "".join(
+                    f"#{book_id} [{status}] Book {status} by Author\n" for book_id in ids
+                ))
+        self.assertEqual(self.shelf_path.read_bytes(), before)
+
+    def test_no_matches_reports_requested_status(self):
+        for status in ("to-read", "reading", "done"):
+            with self.subTest(status=status):
+                result = self.shelf("list", "--status", status)
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f"No books with status {status}.\n")
+                self.assertEqual(result.stderr, "")
+
+    def test_no_matches_on_a_nonempty_shelf(self):
+        self.shelf("add", "Dune", "Frank Herbert")
+
+        result = self.shelf("list", "--status", "reading")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "No books with status reading.\n")
+        self.assertEqual(result.stderr, "")
+
+    def test_invalid_status_is_a_usage_error_listing_valid_values(self):
+        result = self.shelf("list", "--status", "invalid")
+
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("invalid choice", result.stderr)
+        for status in ("to-read", "reading", "done"):
+            self.assertIn(status, result.stderr)
+
+
 class StartAndFinishCommandTest(ShelfTestCase):
     def test_start_then_finish_a_book(self):
         self.shelf("add", "Dune", "Frank Herbert")
