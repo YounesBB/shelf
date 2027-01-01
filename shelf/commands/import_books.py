@@ -28,7 +28,21 @@ def run(args: argparse.Namespace, store: Store) -> int:
         if len(row) != 2 or not all(value.strip() for value in row):
             raise ShelfError(f"CSV row {row_number} must contain a title and author")
 
+    existing_ids = {}
+    for book in store.load():
+        key = (book.title, book.author)
+        existing_ids[key] = min(existing_ids.get(key, book.id), book.id)
+
+    imported = skipped = 0
     for title, author in rows:
+        key = (title, author)
+        if key in existing_ids:
+            print(f"Skipped #{existing_ids[key]} {title} by {author}")
+            skipped += 1
+            continue
         book = store.add(title, author)
+        existing_ids[key] = book.id
+        imported += 1
         print(f"Added {book}")
+    print(f"Imported {imported}, skipped {skipped}.")
     return 0

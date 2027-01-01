@@ -11,13 +11,13 @@
 
 Task 1 assumes the input contains new books. Duplicate detection, skipping, and reporting are deferred to task 2.
 
-## Task 2: Skip duplicates and report their existing IDs — pending
+## Task 2: Skip duplicates and report their existing IDs — complete
 
-- [ ] Detect exact, case-sensitive matches of both title and author against existing books and books added earlier in the same import.
-- [ ] Skip matching rows without changing existing books or their reading progress.
-- [ ] Report each skipped row's title, author, and existing Shelf ID.
-- [ ] If multiple existing books match, report the lowest matching ID.
-- [ ] Report imported and skipped totals.
-- [ ] Test existing-shelf duplicates, repeated CSV rows, repeated imports, and multiple existing matches; run `python -m unittest`.
+- [x] Detect exact, case-sensitive matches of both title and author against existing books and books added earlier in the same import.
+- [x] Skip matching rows without changing existing books or their reading progress.
+- [x] Report each skipped row's title, author, and existing Shelf ID.
+- [x] If multiple existing books match, report the lowest matching ID.
+- [x] Report imported and skipped totals.
+- [x] Test existing-shelf duplicates, repeated CSV rows, repeated imports, and multiple existing matches; run `python -m unittest`.
 
-Duplicate policy: skip and report the existing ID. Task 2 has not been implemented.
+Duplicate policy: skip and report the existing ID. Task 2 is implemented; all 24 tests pass with `python -m unittest`.
